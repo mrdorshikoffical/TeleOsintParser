@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b0b">
+  <title>TeleOsint Parser</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand-row">
+      <h1 class="brand">TeleOsint Parser</h1>
+      <button type="button" id="boostBtn" class="boost-btn" aria-pressed="false" title="Ускоренный режим: до 10× быстрее и с автопочинкой ошибок">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.6 2 4.2 13.4h5.9L9.4 22l9.8-11.9h-6z" fill="currentColor"/></svg>
+      </button>
+    </div>
+
+    <div class="field">
+      <span class="label">Страна</span>
+      <button type="button" class="select" id="countryBtn" aria-haspopup="listbox">
+        <span id="countryLabel">Беларусь</span>
+        <svg class="chev" width="14" height="14" viewBox="0 0 14 14"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="menu hidden" id="countryMenu">
+        <ul id="countryList"></ul>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="label">Город</span>
+      <button type="button" class="select" id="cityBtn" aria-haspopup="listbox">
+        <span id="cityLabel">Гродно</span>
+        <svg class="chev" width="14" height="14" viewBox="0 0 14 14"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="menu hidden" id="cityMenu">
+        <input id="citySearch" class="menu-search" placeholder="Найти город" autocomplete="off">
+        <ul id="cityList"></ul>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="label">Ниши</span>
+      <ul class="chips" id="niches">
+        <li data-niche="site" class="active">Нет сайта</li>
+        <li data-niche="socials">Нет соцсетей</li>
+        <li data-niche="logo">Нет логотипа</li>
+      </ul>
+    </div>
+
+    <button type="button" id="igToggle" class="toggle" aria-pressed="false">
+      <span class="switch" aria-hidden="true"></span>
+      <span>Искать с Instagram</span>
+    </button>
+
+    <div class="field">
+      <span class="label">Сколько заведений</span>
+      <div class="limit-wrap">
+        <input id="limitInput" class="limit-input" type="text" inputmode="numeric" value="300" autocomplete="off" aria-label="Количество заведений">
+        <button type="button" id="limitBtn" class="limit-btn" aria-label="Готовые значения">
+          <svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="menu limit-menu hidden" id="limitMenu">
+          <button type="button" data-limit="100">100</button>
+          <button type="button" data-limit="200">200</button>
+          <button type="button" data-limit="300">300</button>
+          <button type="button" data-limit="500">500</button>
+          <button type="button" data-limit="1000">1000</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-actions">
+      <button id="newBtn" class="btn btn-ghost" disabled>Новые</button>
+      <button id="repeatBtn" class="btn btn-ghost" disabled>Повторный поиск</button>
+      <button id="searchBtn" class="btn btn-white">Искать</button>
+      <button id="freshBtn" class="btn btn-ghost" disabled>Искать без просмотра</button>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="topbar">
+      <div class="tabs" id="tabs" aria-label="Вкладки поиска"></div>
+      <div class="topbar-actions">
+        <div class="menu-wrap">
+          <button id="sortBtn" class="btn btn-ghost btn-sm" disabled>
+            <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M5 8h6M7 11.5h2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <span>Сортировка</span>
+          </button>
+          <div id="sortMenu" class="menu sort-menu hidden">
+            <button type="button" data-sort="az">А–Я</button>
+            <button type="button" data-sort="za">Я–А</button>
+            <button type="button" data-sort="known">От известных</button>
+            <button type="button" data-sort="unknown">От неизвестных</button>
+          </div>
+        </div>
+        <button id="saveTabBtn" class="btn btn-white btn-sm" disabled>Сохранить вкладку</button>
+      </div>
+      <div class="special-tabs" id="specialTabs"></div>
+    </div>
+
+    <div id="spinner" class="spinner hidden"></div>
+    <div id="grid" class="grid"></div>
+    <div id="empty" class="empty">
+      <div class="empty-title">Выберите страну и город</div>
+      <div class="empty-note">Нажмите «Искать» — здесь появятся заведения без сайта.</div>
+    </div>
+  </main>
+
+  <aside id="panel" class="panel">
+    <div class="panel-inner">
+      <div class="panel-head">
+        <div class="panel-marks">
+          <button type="button" id="markDone" class="icon-btn" title="Выполнено">
+            <svg viewBox="0 0 20 20"><path d="M8.3 15L3.9 10.6l1.9-1.9 2.5 2.5 6.1-6.2 1.9 1.9z" fill="currentColor"/></svg>
+          </button>
+          <button type="button" id="markReply" class="icon-btn" title="Отклик">
+            <svg viewBox="0 0 24 24"><path d="M2.8 12s3.6-6.1 9.2-6.1S21.2 12 21.2 12s-3.6 6.1-9.2 6.1S2.8 12 2.8 12z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>
+          </button>
+        </div>
+        <button id="closeBtn" class="close" aria-label="Закрыть">
+          <svg width="14" height="14" viewBox="0 0 14 14"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <h2 id="pName"></h2>
+
+      <div class="block site-block">
+        <span class="label">Проверка сайта</span>
+        <div class="site-line">
+          <span id="pSiteBadge" class="badge"></span>
+          <span id="pSiteConf" class="muted small"></span>
+        </div>
+        <p id="pSiteSources" class="small"></p>
+        <div class="site-links">
+          <a id="aCheckGoogle" target="_blank" rel="noopener">Проверить в Google</a>
+          <a id="aCheckYandex" target="_blank" rel="noopener">в Яндексе</a>
+        </div>
+      </div>
+
+      <div class="block" id="pSocialBlock">
+        <span class="label">Соцсети</span>
+        <p id="pSocial"></p>
+      </div>
+
+      <div class="block" id="pLogoBlock">
+        <span class="label">Логотип</span>
+        <p id="pLogo"></p>
+      </div>
+
+      <div class="block"><span class="label">График работы</span><p id="pSchedule"></p></div>
+      <div class="block"><span class="label">Описание</span><p id="pDesc"></p></div>
+      <div class="block"><span class="label">Адрес</span><p id="pAddr"></p></div>
+      <div class="block"><span class="label">Телефон</span><p id="pPhone"></p></div>
+      <div class="block" id="pEmailBlock"><span class="label">Почта</span><p id="pEmail"></p></div>
+
+      <div class="actions">
+        <a id="aTg" class="btn btn-white" target="_blank" rel="noopener">Телеграм</a>
+        <a id="aWa" class="btn btn-white" target="_blank" rel="noopener">Ватсап</a>
+        <a id="aVb" class="btn btn-white">Вайбер</a>
+        <a id="aIg" class="btn btn-white" target="_blank" rel="noopener">Инстаграм</a>
+        <a id="aMap" class="btn btn-white" target="_blank" rel="noopener">Карты</a>
+        <a id="aCall" class="btn btn-white">Позвонить</a>
+      </div>
+    </div>
+  </aside>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>

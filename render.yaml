@@ -1,0 +1,18 @@
+# Render Blueprint — описывает сайт так, чтобы он разворачивался в один клик.
+# Кнопка деплоя: https://render.com/deploy?repo=https://github.com/mrdorshikoffical/TeleOsintParser
+services:
+  - type: web
+    name: teleosint-parser
+    runtime: python
+    region: frankfurt
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python teleosint/app.py
+    healthCheckPath: /api/init
+    autoDeployTrigger: commit
+    envVars:
+      # На Render порт приходит в PORT; сервер сам слушает 0.0.0.0:PORT.
+      - key: TELEOSINT_HOST
+        value: 0.0.0.0
+      - key: PYTHONUNBUFFERED
+        value: "1"
